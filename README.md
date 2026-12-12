@@ -15,6 +15,37 @@ reviewed, and executed on its own. Every plan file ends with a **How to execute*
 next step is always stated in the file itself: fill in any `→ Decision:` answers, then run
 `/run-plan` (it defaults to the newest draft in `plan/`).
 
+## Choosing a workflow
+
+This repository's lightweight workflow fits clear implementation work, especially when model-tier
+recommendations, scoped execution, verification, and execution logs are the main requirements.
+For work whose main risk is unclear design or assumptions shared by the drafting conversation,
+an independent-review workflow may fit better.
+
+[Elephant-Goldfish Model (EGM)](https://egm.dev/) is a separate open-source plugin that drafts
+with full project context and reviews the resulting document with fresh, isolated reviewers.
+Its commands are provided by the [EGM plugin](https://github.com/google/elephant-goldfish-model),
+and Goldfish reviews require an agent with fresh-context subagent support.
+
+```text
+Task
+│
+├─ Clear, localized implementation
+│  └─ /ask → /plan-task → /run-plan
+│
+├─ Small bug fix or refactor where independent review is worth the overhead
+│  └─ /egm-lite → checklist → execute → independent diff review
+│
+└─ Uncertain requirements, consequential trade-offs, or cross-cutting design
+   └─ /egm-brainstorm → /egm-draft → /egm-review → implementation
+```
+
+Use full EGM for uncertain or consequential changes such as public APIs, migrations, concurrency,
+or shared-state design. Use `/egm-review` alone when an existing design or plan needs an independent
+readiness review. Use `/egm-lite` for small iterations and bug fixes that need a lightweight checklist
+and independent spec or diff review without a formal design document. A reproducible, well-understood,
+localized fix can still use the lightweight `/plan-task` path above.
+
 ## Skills
 
 | Command | What it does | Writes |
