@@ -137,6 +137,9 @@ fi
 if ! command -v gh >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
   echo "Warning: pr-triage and pr-resolve need 'gh' (GitHub CLI, authenticated) and 'jq' on PATH." >&2
 fi
+if ! command -v rex >/dev/null 2>&1 || ! command -v copilot >/dev/null 2>&1; then
+  echo "Warning: review-loop needs 'rex' and an authenticated 'copilot' on PATH, Rex skill guidance, and a live Rex server/session. The Rex app is optional." >&2
+fi
 
 print_phase "Complete"
 printf 'Installed %d skills to %d detected targets.\n' "$installed" "$targets"

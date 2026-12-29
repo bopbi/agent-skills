@@ -6,6 +6,11 @@ Personal skills for coding agents ([Claude Code](https://claude.com/claude-code)
 ```
 /ask  ──►  /plan-task  ──►  /run-plan   (on the recommended model)
            /pr-triage  ──►  /run-plan  ──►  push  ──►  /pr-resolve
+
+Existing uncommitted diff ─► /review-loop ─► fresh Copilot review ─► validate findings
+                                      ▲                            │
+                                      └── re-review ◄── fix + checks ◄┘
+                                      └► clean / capped / blocked
 ```
 
 Plans are written as markdown into `plan/` in your repo. They are meant to be read in your editor,
@@ -44,7 +49,9 @@ Use full EGM for uncertain or consequential changes such as public APIs, migrati
 or shared-state design. Use `/egm-review` alone when an existing design or plan needs an independent
 readiness review. Use `/egm-lite` for small iterations and bug fixes that need a lightweight checklist
 and independent spec or diff review without a formal design document. A reproducible, well-understood,
-localized fix can still use the lightweight `/plan-task` path above.
+localized fix can still use the lightweight `/plan-task` path above. For a live fix-and-re-review
+loop over an existing uncommitted diff, use `/review-loop`; PR feedback remains with `/pr-triage`
+and `/pr-resolve`.
 
 ## Skills
 
@@ -53,6 +60,7 @@ localized fix can still use the lightweight `/plan-task` path above.
 | `/ask <question>` | Read-only exploration and Q&A. Answers with `path:line` evidence. Never edits, never offers to. | nothing |
 | `/plan-task <goal>` | Writes an implementation plan grounded in the real code, with an **Implementation quality** contract for behavior-changing work plus a per-step **model tier recommendation** (small / standard / large / frontier) and compatible provider/model range. Can reuse a prior `/ask` from the same session as its Context. Large or complex tasks are split into an index file plus ordered part files — the skill proposes a default breakdown and waits for your confirmation before writing anything. | `plan/<date>-<slug>.md`, or an index + `plan/<date>-<slug>-NN-<part>.md` parts for large tasks |
 | `/run-plan [file]` | Executes a plan from `plan/` step by step (newest draft by default). Multi-file plan sets are executed part by part in index order — earliest draft part by default — with progress recorded back into the index. Hard-stops if decisions are blank, its model tier is too low, or a behavior-changing plan lacks a concrete implementation-quality contract. Runs the plan's verification and quality review, then writes `Status:` and an execution log back into the plan file. Never commits or touches GitHub. | `plan/<file>.md` (status + log; part progress also noted in the index) |
+| `/review-loop [--max-rounds N]` | Reviews existing uncommitted changes through fresh GitHub Copilot rounds carried by Rex. Validates blocker/important findings against the code, makes minimal fixes, runs checks, and re-reviews for up to five rounds by default until clean or a bounded stop. Minor/nit findings do not block completion. | Working-tree fixes + retained Rex review panes |
 | `/pr-resolve` | The only skill that writes to GitHub. After `/run-plan` finished a `pr-<n>-review` plan and the fix is pushed, builds a reply for every thread from the plan's verdicts (fixed → "Fixed in `<sha>`" + resolve; not-valid / question / out-of-scope → drafted reply, left open for the reviewer), **previews the full list and asks for confirmation**, posts, and logs the result into the plan. `--dry-run` previews only. Depends on `pr-triage/` being installed alongside it. | `plan/<file>.md` (resolution log) + GitHub replies |
 | `/pr-triage` | Run from a branch with an open PR. Fetches **all** review feedback in one call, judges each comment's validity against the code (valid / partial / not valid / question / out of scope), clusters by root cause regardless of order, and writes a resolution plan with a tier and compatible provider/model range. Never edits code, replies, or resolves threads. | `plan/<date>-pr-<n>-review.md` |
 | `/agents-init` | Initialize or convert a project's agent guide files. Creates a canonical `AGENTS.md` and relative symlinks for `CLAUDE.md`, `GEMINI.md`, `COPILOT.md`, and `.github/copilot-instructions.md` so the project works with Claude, Gemini, Copilot, and other agents. | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `COPILOT.md`, `.github/copilot-instructions.md` |
@@ -94,6 +102,8 @@ curl -fsSL https://raw.githubusercontent.com/bopbi/agent-skills/HEAD/install-git
 Either way, the script copies the skills into every agent it finds (`~/.claude/skills/`, `~/.agents/skills/`, `~/.codex/skills/`, `~/.copilot/skills/`, `~/.cursor/skills/`, `~/.gemini/skills/`, `~/.gemini/config/skills/`, `~/.junie/skills/`, `~/.pi/agent/skills/`, `~/.qwen/skills/`, `~/.config/opencode/skills/`), and copies their shared `MODEL_TIERS.md` policy into a `model-tier-data/` subdirectory inside each skills directory: skills already there are left alone, same-named ones are merged over, and re-running updates the copies. The `install-git.sh` variant requires git.
 
 `/pr-triage` and `/pr-resolve` need the [GitHub CLI](https://cli.github.com/) (`gh auth login`) and `jq`.
+
+`/review-loop` needs the [Rex CLI](https://www.superlogical.com/rex/docs/automate/cli), an authenticated GitHub Copilot CLI, a live Rex server and session, and either the installed/advertised Rex skill or the `rex skill show` guide fallback. The Rex desktop app is optional. Callers outside a Rex terminal must select a target session explicitly when more than one is available.
 
 ## Model recommendation rubric
 
