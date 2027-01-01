@@ -176,12 +176,12 @@ instead of carrying them forward.
 
 | Tier | Use for | Claude | OpenAI | Google | Kimi (Moonshot) | Qwen (Alibaba) | Grok (xAI) |
 |---|---|---|---|---|---|---|---|
-| small | isolated, fully specified mechanical work only: renames, nits, boilerplate, mirrored tests; never new behavior, dependency seams, or test strategy | `claude-haiku-5-5` | `gpt-6-luna` | `gemini-3.5-flash-lite` | `kimi-k3.1-pro` with `reasoning_effort: "low"` (lowest-cost current model, not a small-capability model) | `qwen3.8-flash` | `grok-build-0.1` |
-| standard | default: 2–5 files, clear requirement, established pattern; minimum for new behavior, dependency boundaries, or non-trivial test design | `claude-sonnet-5-5` | `gpt-6.1-terra` | `gemini-4-hydrogen` | `kimi-k3.1-pro` with `reasoning_effort: "high"` | `qwen3.7-plus` | `grok-4.6` |
-| large | cross-cutting or ambiguous: shared state, concurrency, unfamiliar code | `claude-opus-5-5` | `gpt-6.2-sol` | `gemini-4-neon` | `kimi-k3.1-pro` with `reasoning_effort: "max"` | `qwen4-max` | `grok-4.7` |
-| frontier | genuinely hard and costly to get wrong | `claude-fable-5-2` (max effort) | `gpt-6.3-astra` | `gemini-4-carbon` (highest reasoning effort) | `kimi-k3.1-pro` with `reasoning_effort: "max"` (no separate frontier model) | `qwen4-max` (no higher general-purpose production API model) | `grok-4.7` (no higher general-purpose production API model) |
+| small | isolated, fully specified mechanical work only: renames, nits, boilerplate, mirrored tests; never new behavior, dependency seams, or test strategy | `claude-haiku-5-5` | `gpt-6-luna` | `gemini-3.5-flash-lite` | `kimi-k3.2-flash` with `reasoning_effort: "low"` | `qwen3.8-flash` | `grok-4.20-non-reasoning` |
+| standard | default: 2–5 files, clear requirement, established pattern; minimum for new behavior, dependency boundaries, or non-trivial test design | `claude-sonnet-5-6` | `gpt-6.1-terra` | `gemini-helium` | `kimi-k3.1-pro` with `reasoning_effort: "high"` | `qwen3.7-plus` | `grok-4.6` |
+| large | cross-cutting or ambiguous: shared state, concurrency, unfamiliar code | `claude-opus-5-6` | `gpt-6.2-sol` | `gemini-4-neon` | `kimi-k3.1-pro` with `reasoning_effort: "max"` | `qwen4-max` | `grok-4.7` |
+| frontier | genuinely hard and costly to get wrong | `claude-fable-5-2` (max effort) | `gpt-6.3-astra` | `gemini-4-carbon` (highest reasoning effort) | `kimi-k3.1-pro` with `reasoning_effort: "max"` (no separate frontier model) | `qwen4-max` (no higher general-purpose production API model) | `grok-4.7` (no higher generally available production API model) |
 
-Model IDs are current as of **December 2026**. Providers ship often, so
+Model IDs are current as of **January 2027**. Providers ship often, so
 verify current availability before relying on an exact ID. Default to
 **standard** unless work is isolated and fully mechanical (small), or
 cross-cutting or ambiguous (large); use frontier only when large is
